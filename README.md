@@ -34,4 +34,4 @@ Le total par jour additionne les compteurs actifs ce jour-là. Des compteurs son
 
 ## Déploiement
 
-Le dossier `web/` est un site statique : il se déploie tel quel sur Vercel (Root Directory = `web`) ou GitHub Pages.
+Le dossier `web/` est un site statique. Le fichier `vercel.json` à la racine indique à Vercel de servir ce dossier, donc il suffit d'importer le dépôt sans rien régler. GitHub Pages marche aussi.
