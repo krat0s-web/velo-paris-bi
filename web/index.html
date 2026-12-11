@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vélo à Paris — tableau de bord</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --ink:#16181d; --mute:#6b7280; --line:#e6e8ee; --bg:#f6f7fb; --a:#4f6bff; --b:#a855f7; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:2.2rem 1.25rem 1rem; max-width:1200px; margin:auto; }
+  h1 { font-size:clamp(1.6rem,4vw,2.4rem); }
+  h1 span { background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:var(--mute); margin-top:.4rem; max-width:70ch; }
+  main { max-width:1200px; margin:auto; padding:0 1.25rem 3rem; display:grid; gap:1rem; grid-template-columns:repeat(12,1fr); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:1.1rem 1.2rem; min-width:0; }
+  .card h2 { font-size:.95rem; margin-bottom:.2rem; }
+  .card small { color:var(--mute); display:block; margin-bottom:.7rem; }
+  .kpi { grid-column:span 3; } .kpi b { display:block; font-size:1.7rem; margin-top:.2rem; }
+  .kpi span { color:var(--mute); font-size:.82rem; }
+  .w12 { grid-column:span 12; } .w8 { grid-column:span 8; } .w6 { grid-column:span 6; } .w4 { grid-column:span 4; }
+  canvas { max-height:300px; }
+  #map { height:340px; border-radius:12px; }
+  .heat { display:grid; grid-template-columns:auto repeat(24,1fr); gap:2px; font-size:.65rem; color:var(--mute); align-items:center; }
+  .heat i { aspect-ratio:1; border-radius:3px; display:block; }
+  footer { text-align:center; color:var(--mute); font-size:.8rem; padding:1rem; }
+  footer a { color:var(--a); }
+  @media (max-width:900px) { .kpi { grid-column:span 6; } .w8,.w6,.w4 { grid-column:span 12; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Le vélo à Paris, <span>heure par heure</span></h1>
+  <p>Comptages des compteurs permanents de la Ville de Paris : un pipeline ETL (Python et SQL sur SQLite) alimente ce tableau de bord statique.</p>
+</header>
+<main>
+  <div class="card kpi"><span>Passages comptés</span><b id="k-total">—</b></div>
+  <div class="card kpi"><span>Compteurs</span><b id="k-counters">—</b></div>
+  <div class="card kpi"><span>Période</span><b id="k-period" style="font-size:1.05rem;margin-top:.55rem">—</b></div>
+  <div class="card kpi"><span>Record sur un jour</span><b id="k-record">—</b></div>
+
+  <div class="card w12"><h2>Passages par jour</h2><small>Total de tous les compteurs actifs ; la courbe pleine est la moyenne mobile sur 7 jours. Le total dépend aussi du nombre de compteurs en service.</small><canvas id="daily"></canvas></div>
+  <div class="card w6"><h2>Profil horaire</h2><small>Passages moyens par heure, tous compteurs : semaine contre week-end.</small><canvas id="hourly"></canvas></div>
+  <div class="card w6"><h2>Par mois</h2><small>Mois complets uniquement.</small><canvas id="monthly"></canvas></div>
+  <div class="card w12"><h2>Jour de la semaine × heure</h2><small>Plus c'est foncé, plus il y a de passages en moyenne.</small><div class="heat" id="heat"></div></div>
+  <div class="card w6"><h2>Les 15 compteurs les plus fréquentés</h2><small>12 derniers mois.</small><canvas id="top"></canvas></div>
+  <div class="card w6"><h2>Carte</h2><small>Taille du cercle proportionnelle au trafic.</small><div id="map"></div></div>
+</main>
+<footer>Données : <a href="https://opendata.paris.fr/explore/dataset/comptage-velo-donnees-compteurs/">Ville de Paris, Open Data (ODbL)</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
